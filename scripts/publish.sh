@@ -49,6 +49,11 @@ fi
 # Every publish re-derives the grey 'Test payment not accepted yet' label for ALL curated sellers with no completed
 # test-buy (scripts/derive_attempts_all.py -> scripts/trust_attempts.json, read by build_pages.py's /trust/ table). It runs
 # before the page build so the label is current; a failure only warns and keeps the existing file.
+# The private test-buy log lives on the box, outside the repo; until Nov 30, 2026 nothing set TRUST_TESTBUYS_LOG, so every
+# publish kept the Oct 25 file. Use the box path when the caller didn't set one and the file exists.
+if [ -z "${TRUST_TESTBUYS_LOG:-}" ] && [ -f /workspace/notes/trust_testbuys.log ]; then
+  export TRUST_TESTBUYS_LOG=/workspace/notes/trust_testbuys.log
+fi
 if [ -f scripts/derive_attempts_all.py ]; then
   if att=$(timeout -k 5 60 python3 scripts/derive_attempts_all.py); then
     while IFS= read -r p; do [ -n "$p" ] && paths+=("$p"); done <<< "$att"
