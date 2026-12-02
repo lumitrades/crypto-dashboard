@@ -27,14 +27,14 @@ def page_head(h, title, desc, url, V, path, kind="article", extra_ld=None, keywo
 <meta property="og:title" content="{h.E(title.replace(' | Lumi Trades', ''))}">
 <meta property="og:description" content="{h.E(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{h.SITE}assets/og.png?v={V}">
+<meta property="og:image" content="{h.SITE}assets/og.jpg?v={V}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@Lumisinsite">
 <meta name="twitter:title" content="{h.E(title.replace(' | Lumi Trades', ''))}">
 <meta name="twitter:description" content="{h.E(desc)}">
-<meta name="twitter:image" content="{h.SITE}assets/og.png?v={V}">
+<meta name="twitter:image" content="{h.SITE}assets/og.jpg?v={V}">
 """+ "{ASSETS}" + f"""<script type="application/ld+json">{ld}</script>
 </head>
 """
