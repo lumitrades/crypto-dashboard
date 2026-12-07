@@ -104,9 +104,9 @@
           <p class="lg-s-foot"><span>Lumi는 x402 판매자에게 실제로 결제하고, 구매마다 서명된 영수증을 보관합니다.</span> <a href="trust/">벤더 신뢰 목록 →</a></p>
         </section>
         <section class="lg-slide" role="tabpanel" id="lg-s1" aria-labelledby="lg-t1" aria-roledescription="slide">
-          <div class="lg-s-head"><b>x402로 호출당 결제</b><span class="lg-price"><span class="mono">$0.01–$0.02</span> <span>호출당</span></span></div>
+          <div class="lg-s-head"><b>x402로 호출당 결제</b><span class="lg-price"><span class="mono">$0.005–$0.02</span> <span>호출당</span></span></div>
           <ol class="lg-flow">
-            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>에이전트가 엔드포인트를 호출</b><code translate="no">GET api.lumitrades.io/v1/trust/check?url=…</code></span></li>
+            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>에이전트가 엔드포인트를 호출</b><code translate="no">GET api.lumitrades.io/v1/verdict?url=…</code></span></li>
             <li><span class="lg-n" aria-hidden="true">2</span><span class="lg-f"><b>Lumi가 가격 견적으로 응답</b><code class="w" translate="no">402 Payment Required</code><small>Base 또는 Stellar의 USDC, 또는 XRP Ledger의 XRP·RLUSD·USDC로 결제.</small></span></li>
             <li><span class="lg-n" aria-hidden="true">3</span><span class="lg-f"><b>에이전트가 결제하고 다시 호출</b><code class="g" translate="no">200 OK</code><small>데이터가 결제 영수증과 함께 돌아옵니다.</small></span></li>
           </ol>

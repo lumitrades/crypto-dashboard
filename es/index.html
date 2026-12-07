@@ -104,9 +104,9 @@
           <p class="lg-s-foot"><span>Lumi paga de verdad a vendedores x402 y guarda un recibo firmado de cada compra.</span> <a href="trust/">Lista de confianza de proveedores →</a></p>
         </section>
         <section class="lg-slide" role="tabpanel" id="lg-s1" aria-labelledby="lg-t1" aria-roledescription="slide">
-          <div class="lg-s-head"><b>Paga por llamada con x402</b><span class="lg-price"><span class="mono">$0.01–$0.02</span> <span>por llamada</span></span></div>
+          <div class="lg-s-head"><b>Paga por llamada con x402</b><span class="lg-price"><span class="mono">$0.005–$0.02</span> <span>por llamada</span></span></div>
           <ol class="lg-flow">
-            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>Tu agente llama a un endpoint</b><code translate="no">GET api.lumitrades.io/v1/trust/check?url=…</code></span></li>
+            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>Tu agente llama a un endpoint</b><code translate="no">GET api.lumitrades.io/v1/verdict?url=…</code></span></li>
             <li><span class="lg-n" aria-hidden="true">2</span><span class="lg-f"><b>Lumi responde con una cotización</b><code class="w" translate="no">402 Payment Required</code><small>Paga en USDC en Base o Stellar, o en XRP, RLUSD o USDC en el XRP Ledger.</small></span></li>
             <li><span class="lg-n" aria-hidden="true">3</span><span class="lg-f"><b>El agente paga y repite la llamada</b><code class="g" translate="no">200 OK</code><small>Los datos llegan con un recibo de liquidación.</small></span></li>
           </ol>
