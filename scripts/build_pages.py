@@ -379,6 +379,13 @@ def build(dry=False):
         if L.en:
             import info_pages
             info_sm = info_pages.build(h, site_chrome, nav_items, V, gen_date, write)
+        # ---- /404.html (English only, root-absolute links; scripts/notfound_page.py, not in the sitemap) ----
+        if L.en:
+            try:
+                import notfound_page
+                notfound_page.build(h, site_chrome, V, gen_date, write)
+            except Exception as e:
+                print(f"build_pages: WARNING 404 page failed: {e!r}", file=sys.stderr)
         # ---- /blog/ index (English only; scripts/blog_index.py lists blog/<slug>/ posts) ----
         if L.en:
             try:
@@ -499,7 +506,7 @@ if __name__ == "__main__":
         if os.path.isdir(sdir):
             outs += sorted(f"sellers/{d}/index.html" for d in os.listdir(sdir) if os.path.exists(os.path.join(sdir, d, "index.html")))
         outs += [f"{d}/index.html" for d in ("pricing", "prices", "about", "terms") if os.path.exists(os.path.join(ROOT, d, "index.html"))]
-        outs += ["prices/index.json", "blog/index.html", "sitemap.xml", "feed.xml"]
+        outs += ["prices/index.json", "blog/index.html", "404.html", "sitemap.xml", "feed.xml"]
         outs = [o for o in outs if os.path.exists(os.path.join(ROOT, o))]
         print("\n".join(outs + [x for x in ch if x not in outs]))
     elif "--quiet" in sys.argv:

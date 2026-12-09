@@ -821,11 +821,57 @@ class InfoPages(unittest.TestCase):
                     continue
                 foot = raw.split("<footer", 1)[1]
                 depth = rel.count("/")
-                root = "../" * depth
+                root = "/" if rel == "404.html" else "../" * depth   # 404.html answers at any depth: root-absolute links
                 for slug in self.SLUGS:
                     self.assertIn(f'href="{root}{slug}/"', foot, (rel, slug))
                 n += 1
         self.assertGreater(n, 50)
+
+
+
+class NotFoundPage(unittest.TestCase):
+    """/404.html (scripts/notfound_page.py, Dec 9, 2026): GitHub Pages serves it at every missing path (the retired
+    /xrp/, /trades/, /classic/ ... URLs), so it must be root-absolute, noindex, out of the sitemap and published."""
+
+    def read(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            return f.read()
+
+    def test_built_noindex_and_not_in_sitemap(self):
+        t = self.read("404.html")
+        self.assertIn('<meta name="robots" content="noindex, follow">', t)
+        self.assertNotIn('rel="canonical"', t)
+        self.assertNotIn('property="og:url"', t)
+        self.assertNotIn("hreflang=", t)
+        self.assertNotIn("404.html", self.read("sitemap.xml"))
+        self.assertIn("<h1>Page not found</h1>", t)
+
+    def test_links_and_assets_root_absolute(self):
+        t = self.read("404.html")
+        for u in re.findall(r'(?:href|src)="([^"]+)"', t):
+            self.assertTrue(u.startswith(("/", "https://", "mailto:")), u)
+            self.assertFalse(u.startswith("//"), u)
+        for need in ('href="/trust/"', 'href="/agents/#trust"', 'href="/how-it-works/"', 'href="/assets/style.css?v='):
+            self.assertIn(need, t)
+
+    def test_targets_exist(self):
+        t = self.read("404.html")
+        for u in set(re.findall(r'href="(/[^"#?]*)', t)):
+            rel = u.lstrip("/")
+            p = os.path.join(ROOT, rel)
+            self.assertTrue(os.path.exists(os.path.join(p, "index.html")) if (rel == "" or rel.endswith("/")) else os.path.exists(p), u)
+
+    def test_clean_copy(self):
+        body = self.read("404.html").split("<main", 1)[1].split("</main>", 1)[0].lower()
+        for w in ("solana", "bitunix", "scam", "signal", "leverage", "trade idea", "profit", "guarantee"):
+            self.assertNotIn(w, body, w)
+
+    def test_published_and_staged(self):
+        import build_site
+        self.assertIn("404.html", build_site.ROOT_FILES)
+        import inspect
+        import build_pages
+        self.assertIn('"404.html"', inspect.getsource(build_pages))
 
 
 if __name__ == "__main__":
