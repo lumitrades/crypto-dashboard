@@ -12,17 +12,17 @@ import re
 
 PATH = "404.html"
 TITLE = "Page not found | Lumi Trades"
-DESC = "There is no page at this address on lumitrades.io. Go to the vendor trust list, the free seller check or the home page."
+DESC = "There's no page at this address. Try the vendor trust list, the free seller check or the home page."
 R = "/"   # root-absolute: the page is served at whatever path was missing
 
 LINKS = (
     ("trust/", "Vendor trust list",
-     "Dated results of Lumi's small paid test-buys of x402 sellers on Base, XRPL and Stellar."),
+     "Dated results from Lumi's small paid test-buys of x402 sellers on Base and XRPL."),
     ("agents/#trust", "Check a seller before you pay",
-     "The free check for an x402 seller, for people and AI agents."),
+     "Run a free check on an x402 seller before you pay. Works for people and AI agents."),
     ("how-it-works/", "How Lumi tests x402 sellers",
      "What a test-buy is, what Lumi records and how a result becomes a label."),
-    ("", "Home", "Start from the lumitrades.io home page."),
+    ("", "Home", "Back to the lumitrades.io home page."),
 )
 
 
@@ -45,11 +45,11 @@ def page(h, tp, V, gen_date):
     body = f"""<main class="wrap cp-main ag-main">
 <p class="cp-crumb"><a href="{R}">Lumi Trades</a> › Page not found</p>
 <h1>Page not found</h1>
-<p class="cp-lede">There is no page at this address. It may have moved, or the link may be out of date.</p>
-<p>Some older pages were retired on Oct 25, 2026, when this site became a trust list for x402 sellers.</p>
+<p class="cp-lede">There is no page at this address. The link may be out of date or mistyped.</p>
+<p>Older pages were retired on Oct 25, 2026, when lumitrades.io became a trust list for x402 sellers.</p>
 <div class="cp-cols">
 {cards}</div>
-<p>Followed a link from this site that should work? Email <a href="mailto:hello@lumitrades.io">hello@lumitrades.io</a>.</p>
+<p>Got here from a link on this site? Email <a href="mailto:hello@lumitrades.io">hello@lumitrades.io</a> and we'll fix it.</p>
 </main>
 """
     head = tp.page_head(h, TITLE, DESC, h.SITE + PATH, V, "", "website").replace("{ASSETS}", tp.assets(h, R, V, mono=False))
