@@ -7,8 +7,8 @@ and AI agents can check who delivers before they pay. Paying Lumi never changes 
 informational only and is not financial advice.
 
 Since Oct 25, 2026 the site is trust-only: the market pages, trade ideas, coin pages, signals, newsletter form and
-referral links were retired. Their old URLs are small `noindex` pages that point to the vendor trust list, and they
-are not in the sitemap.
+referral links were retired. Their old URLs were deleted (Oct 25, 2026) and are not in the sitemap; they answer with
+the branded `/404.html` (scripts/notfound_page.py), which links to the trust list.
 
 ## Pages
 ```
@@ -19,6 +19,7 @@ agents/                  for AI agents: API, prices, paid report (#paid-report),
 how-it-works/            how the testing works (scripts/how_page.py)
 trust-policy/            conflicts policy and scoring method (scripts/policy_page.py)
 top-sellers/, contact/, privacy/, blog/   (scripts/top_sellers*.py, contact_page.py, privacy_page.py, blog_index.py)
+404.html                 "Page not found" for every missing path (scripts/notfound_page.py; root-absolute links, noindex)
 sitemap.xml, feed.xml, llms.txt          written by scripts/build_pages.py (feed: blog posts only)
 ```
 
