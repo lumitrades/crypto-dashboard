@@ -168,6 +168,7 @@
   "Yes. Every quote also offers USDC on Stellar (stellar:pubnet) at the same USD prices as Base, settled through the OpenZeppelin x402 facilitator with network fees sponsored.": "네. 모든 견적은 Base와 같은 USD 가격으로 Stellar의 USDC(stellar:pubnet)도 제공하며, 네트워크 수수료가 대납되는 OpenZeppelin x402 퍼실리테이터를 통해 정산됩니다.",
   "pay per call": "호출당 결제",
   "per call": "호출당",
+  "From <span class=\"mono\">$0.005</span> per call": "호출당 <span class=\"mono\">$0.005</span>부터",
   "stablecoin": "스테이블코인",
   "tokenization": "토큰화",
   "trust score": "신뢰 점수",

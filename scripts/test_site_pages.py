@@ -57,6 +57,43 @@ class SitePages(unittest.TestCase):
             self.assertIn(amt, prices, desc)
         self.assertNotIn("quote check", desc.lower())
 
+    def test_home_x402_slide_matches_paid_routes(self):
+        """The home hero 'Pay per call with x402' slide (every language) shows the lowest paid per-call price from
+        prices/index.json ('From $0.005 per call', not a range) and walks the 402 flow on a paid route (Dec 7, 2026:
+        it said $0.01-$0.02 and used the free /v1/trust/check, which answers 200 with no 402)."""
+        import re
+        with open(os.path.join(ROOT, "prices", "index.json"), encoding="utf-8") as f:
+            snap = json.load(f)
+        usd = sorted(float(p["price_usd"]) for p in snap["paid"])
+        fmt = lambda v: "$" + ("%.3f" % v).rstrip("0").rstrip(".") if v < 0.01 else "$%.2f" % v
+        want = fmt(usd[0])
+        self.assertEqual(want, "$0.005")
+        paid_paths = {p["endpoint"].split()[1].split("?")[0] for p in snap["paid"]}
+        badges = {
+            "": "From $0.005 per call",
+            "es/": "Desde $0.005 por llamada",
+            "pt/": "A partir de $0.005 por chamada",
+            "tr/": "Çağrı başına en az $0.005",
+            "ko/": "호출당 $0.005부터",
+            "ja/": "1回あたり$0.005から",
+        }
+        for lang in ("", "es/", "pt/", "tr/", "ko/", "ja/"):
+            with open(os.path.join(ROOT, lang, "index.html"), encoding="utf-8") as f:
+                page = f.read()
+            m = re.search(r'<span class="lg-price"[^>]*>(.*?)</span></div>', page, re.S)
+            self.assertIsNotNone(m, lang)
+            inner = m.group(1)
+            price = re.search(r'<span class="mono">([^<]+)</span>', inner)
+            self.assertIsNotNone(price, lang)
+            self.assertEqual(price.group(1), want, lang or "en")
+            self.assertNotIn("\u2013", inner, lang or "en")
+            text = re.sub(r"<[^>]+>", "", inner)
+            text = re.sub(r"\s+", " ", text).strip()
+            self.assertEqual(text, badges[lang], lang or "en")
+            flow = re.search(r'<ol class="lg-flow">.*?<code translate="no">GET api\.lumitrades\.io(/[^?<]+)', page, re.S)
+            self.assertIsNotNone(flow, lang)
+            self.assertIn(flow.group(1), paid_paths, lang or "en")
+
     def test_prices_page_and_llms_routing(self):
         with open(os.path.join(ROOT, "prices", "index.html"), encoding="utf-8") as f:
             page = f.read()

@@ -168,6 +168,7 @@
   "Yes. Every quote also offers USDC on Stellar (stellar:pubnet) at the same USD prices as Base, settled through the OpenZeppelin x402 facilitator with network fees sponsored.": "Evet. Her teklif ayrıca Base ile aynı USD fiyatlarıyla Stellar üzerinde USDC (stellar:pubnet) sunar; ödeme OpenZeppelin x402 kolaylaştırıcısı üzerinden takas edilir ve ağ ücretleri karşılanır.",
   "pay per call": "çağrı başına ödeme",
   "per call": "çağrı başına",
+  "From <span class=\"mono\">$0.005</span> per call": "Çağrı başına en az <span class=\"mono\">$0.005</span>",
   "stablecoin": "stablecoin",
   "tokenization": "tokenizasyon",
   "trust score": "güven puanı",

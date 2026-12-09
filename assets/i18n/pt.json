@@ -168,6 +168,7 @@
   "Yes. Every quote also offers USDC on Stellar (stellar:pubnet) at the same USD prices as Base, settled through the OpenZeppelin x402 facilitator with network fees sponsored.": "Sim. Toda cotação também oferece USDC na Stellar (stellar:pubnet) pelos mesmos preços em USD da Base, liquidado pelo facilitador x402 da OpenZeppelin com as taxas de rede patrocinadas.",
   "pay per call": "pagamento por chamada",
   "per call": "por chamada",
+  "From <span class=\"mono\">$0.005</span> per call": "A partir de <span class=\"mono\">$0.005</span> por chamada",
   "stablecoin": "stablecoin",
   "tokenization": "tokenização",
   "trust score": "pontuação de confiança",

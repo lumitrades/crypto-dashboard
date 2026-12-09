@@ -168,6 +168,7 @@
   "Yes. Every quote also offers USDC on Stellar (stellar:pubnet) at the same USD prices as Base, settled through the OpenZeppelin x402 facilitator with network fees sponsored.": "はい。すべての見積もりで、Base と同じ USD 価格の Stellar の USDC（stellar:pubnet）も選べます。決済は OpenZeppelin の x402 ファシリテーター経由で、ネットワーク手数料はスポンサー負担です。",
   "pay per call": "従量課金",
   "per call": "1 回あたり",
+  "From <span class=\"mono\">$0.005</span> per call": "1回あたり<span class=\"mono\">$0.005</span>から",
   "stablecoin": "ステーブルコイン",
   "tokenization": "トークン化",
   "trust score": "トラストスコア",

@@ -104,9 +104,9 @@
           <p class="lg-s-foot"><span>Lumiはx402の販売者に実際に支払い、購入ごとに署名付き領収記録を保管します。</span> <a href="trust/">ベンダー信頼リスト →</a></p>
         </section>
         <section class="lg-slide" role="tabpanel" id="lg-s1" aria-labelledby="lg-t1" aria-roledescription="slide">
-          <div class="lg-s-head"><b>x402 で1回ごとに支払い</b><span class="lg-price"><span class="mono">$0.01–$0.02</span> <span>1 回あたり</span></span></div>
+          <div class="lg-s-head"><b>x402 で1回ごとに支払い</b><span class="lg-price">1回あたり<span class="mono">$0.005</span>から</span></div>
           <ol class="lg-flow">
-            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>エージェントがエンドポイントを呼び出す</b><code translate="no">GET api.lumitrades.io/v1/trust/check?url=…</code></span></li>
+            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>エージェントがエンドポイントを呼び出す</b><code translate="no">GET api.lumitrades.io/v1/verdict?url=…</code></span></li>
             <li><span class="lg-n" aria-hidden="true">2</span><span class="lg-f"><b>Lumi が価格見積もりを返す</b><code class="w" translate="no">402 Payment Required</code><small>Base または Stellar の USDC、あるいは XRP Ledger の XRP・RLUSD・USDC で支払い。</small></span></li>
             <li><span class="lg-n" aria-hidden="true">3</span><span class="lg-f"><b>エージェントが支払って再度呼び出す</b><code class="g" translate="no">200 OK</code><small>データは決済の領収記録と一緒に返ってきます。</small></span></li>
           </ol>

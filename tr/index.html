@@ -104,9 +104,9 @@
           <p class="lg-s-foot"><span>Lumi, x402 satıcılarına gerçekten ödeme yapar ve her alım için imzalı bir makbuz saklar.</span> <a href="trust/">Sağlayıcı güven listesi →</a></p>
         </section>
         <section class="lg-slide" role="tabpanel" id="lg-s1" aria-labelledby="lg-t1" aria-roledescription="slide">
-          <div class="lg-s-head"><b>x402 ile çağrı başına ödeyin</b><span class="lg-price"><span class="mono">$0.01–$0.02</span> <span>çağrı başına</span></span></div>
+          <div class="lg-s-head"><b>x402 ile çağrı başına ödeyin</b><span class="lg-price">Çağrı başına en az <span class="mono">$0.005</span></span></div>
           <ol class="lg-flow">
-            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>Ajanınız bir uç noktayı çağırır</b><code translate="no">GET api.lumitrades.io/v1/trust/check?url=…</code></span></li>
+            <li><span class="lg-n" aria-hidden="true">1</span><span class="lg-f"><b>Ajanınız bir uç noktayı çağırır</b><code translate="no">GET api.lumitrades.io/v1/verdict?url=…</code></span></li>
             <li><span class="lg-n" aria-hidden="true">2</span><span class="lg-f"><b>Lumi bir fiyat teklifiyle yanıt verir</b><code class="w" translate="no">402 Payment Required</code><small>Base veya Stellar'da USDC ile ya da XRP Ledger'da XRP, RLUSD veya USDC ile ödeyin.</small></span></li>
             <li><span class="lg-n" aria-hidden="true">3</span><span class="lg-f"><b>Ajan öder ve çağrıyı tekrarlar</b><code class="g" translate="no">200 OK</code><small>Veri bir ödeme makbuzuyla birlikte gelir.</small></span></li>
           </ol>
