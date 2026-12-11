@@ -66,12 +66,35 @@ def _amount(a):
     raw = str(a["amount"])
     if a["asset"] == "XRP":
         val = f"{int(raw) / 1e6:.6f}".rstrip("0").rstrip(".")
-    elif a["network"] in DECIMALS:
-        val = f"{int(raw) / 10 ** DECIMALS[a['network']]:.7f}".rstrip("0").rstrip(".")
+    elif a["network"] in DECIMALS or (raw.isdigit() and "decimals" in (a.get("extra") or {})):
+        dec = int((a.get("extra") or {}).get("decimals", DECIMALS.get(a["network"], 0)))
+        val = f"{int(raw) / 10 ** dec:.7f}".rstrip("0").rstrip(".")
     else:
         val = raw
     return {"network": a["network"], "chain": CHAIN.get(a["network"], a["network"]), "asset": sym, "amount": val,
             "amount_raw": raw, "pay_to": a["payTo"], "usd_pegged": sym != "XRP"}
+
+
+def _accepts(q, ep, usd):
+    """The quote's payment options for the networks the site lists (CHAIN), one row per network/asset/amount/payTo.
+    A network the site does not list yet (Dec 11, 2026: the API added Incentiv, eip155:24101, on the vendor report)
+    is left out of prices/index.json and the /prices/ page instead of failing the whole refresh; listing a new chain
+    is a copy decision. A USD-pegged option that disagrees with the site table still stops the refresh."""
+    opts, seen, skipped = [], set(), {}
+    for a in q.get("accepts", []):
+        if a.get("network") not in CHAIN:
+            skipped[a.get("network")] = skipped.get(a.get("network"), 0) + 1
+            continue
+        o = _amount(a)
+        if o["usd_pegged"] and float(o["amount"]) != float(usd):
+            raise SystemExit(f"prices_snapshot: {ep} quotes {o['amount']} {o['asset']} on {o['chain']}, the site table says ${usd}")
+        key = (o["network"], o["asset"], o["amount"], o["pay_to"])
+        if key not in seen:   # the same option offered under two schemes is one row on the page
+            seen.add(key)
+            opts.append(o)
+    for net, n in skipped.items():
+        print(f"prices_snapshot: {ep}: left out {n} option(s) on {net} (network not listed on the site)", file=sys.stderr)
+    return opts
 
 
 def snapshot():
@@ -84,10 +107,8 @@ def snapshot():
         if status != 402:
             raise SystemExit(f"prices_snapshot: {probe} answered {status}, not a 402 quote")
         usd = table[ep].lstrip("$")
-        opts = [_amount(a) for a in q.get("accepts", [])]
+        opts = _accepts(q, ep, usd)
         for o in opts:
-            if o["usd_pegged"] and float(o["amount"]) != float(usd):
-                raise SystemExit(f"prices_snapshot: {ep} quotes {o['amount']} {o['asset']} on {o['chain']}, the site table says ${usd}")
             wallets.setdefault(o["network"], o["pay_to"])
         paid.append({"route": route, "endpoint": ep, "price_usd": usd, "quote_url": API + path,
                      "accepts": opts, "xrp_note": "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of."})

@@ -50,5 +50,37 @@ class PricesRefresh(unittest.TestCase):
         self.assertIn("scripts/prices_snapshot.py", render_drift.EXCLUDE)
 
 
+class UnlistedNetworks(unittest.TestCase):
+    """Dec 11, 2026: the API added Incentiv (eip155:24101, two schemes) to the vendor report's 402 quote. The snapshot
+    used to read its raw 20000 as 20000 USDC and refuse, which would have frozen /prices/ at Dec 10."""
+    BASE = {"scheme": "exact", "network": "eip155:8453", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "amount": "20000", "payTo": "0xabc", "extra": {"decimals": 6, "symbol": "USDC"}}
+
+    def _q(self, *extra):
+        return {"accepts": [dict(self.BASE)] + list(extra)}
+
+    def test_unlisted_network_left_out_not_fatal(self):
+        inc = dict(self.BASE, network="eip155:24101", scheme="incentiv-eoa-tx")
+        inc2 = dict(inc, scheme="incentiv-userop")
+        opts = ps._accepts(self._q(inc, inc2), "GET /v1/trust/vendors/{id}/report", "0.02")
+        self.assertEqual([o["network"] for o in opts], ["eip155:8453"])
+        self.assertEqual(opts[0]["amount"], "0.02")
+
+    def test_listed_wrong_price_still_refuses(self):
+        with self.assertRaises(SystemExit):
+            ps._accepts(self._q(), "GET /v1/trust/vendors/{id}/report", "0.01")
+
+    def test_same_option_two_schemes_is_one_row(self):
+        opts = ps._accepts(self._q(dict(self.BASE, scheme="other")), "x", "0.02")
+        self.assertEqual(len(opts), 1)
+
+    def test_quote_decimals_used(self):
+        o = ps._amount(dict(self.BASE, network="eip155:24101"))
+        self.assertEqual(o["amount"], "0.02")
+        xrpl_iou = {"network": "xrpl:0", "asset": "5553444300000000000000000000000000000000", "amount": "0.02",
+                    "payTo": "r", "extra": {"symbol": "USDC", "decimals": 6}}
+        self.assertEqual(ps._amount(xrpl_iou)["amount"], "0.02")
+
+
 if __name__ == "__main__":
     unittest.main()
