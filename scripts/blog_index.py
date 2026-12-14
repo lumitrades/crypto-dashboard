@@ -37,7 +37,10 @@ def page(h, tp, V, gen_date, root=ROOT):
     title = "Blog | Lumi Trades"
     desc = "Articles from Lumi Trades on AI agents, x402 payments and how to check who delivers before your agent pays."
     ld = json.dumps([{"@context": "https://schema.org", "@type": "Blog", "name": "Lumi Trades blog", "url": url, "inLanguage": "en",
-                      "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f'{url}{p["slug"]}/', "datePublished": p["date"]} for p in ps]}],
+                      "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f'{url}{p["slug"]}/', "datePublished": p["date"]} for p in ps]},
+                     {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                         {"@type": "ListItem", "position": 1, "name": "Lumi Trades", "item": h.SITE},
+                         {"@type": "ListItem", "position": 2, "name": "Blog", "item": url}]}],
                     ensure_ascii=False).replace("</", "<\\/")
     def item(p):
         when = f'<time datetime="{E(p["date"])}">{E(p["date_txt"])}</time>' if p["date"] else ""
