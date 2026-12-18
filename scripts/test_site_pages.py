@@ -911,5 +911,44 @@ class NotFoundPage(unittest.TestCase):
         self.assertIn('"404.html"', inspect.getsource(build_pages))
 
 
+
+
+class BlogJsonLd(unittest.TestCase):
+    """/blog/ and blog posts carry complete Blog/Article + BreadcrumbList JSON-LD."""
+    def _blocks(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            s = f.read()
+        out = []
+        for m in re.findall(r'<script type="application/ld\+json">(.*?)<\/script>', s, re.S):
+            d = json.loads(m)
+            out += d if isinstance(d, list) else [d]
+        return out
+
+    def test_blog_index_jsonld(self):
+        blocks = self._blocks("blog/index.html")
+        blog = next(b for b in blocks if b.get("@type") == "Blog")
+        self.assertTrue(blog.get("description"))
+        self.assertEqual(blog["publisher"]["@id"], "https://lumitrades.io/#organization")
+        self.assertTrue(blog["publisher"]["logo"]["url"].startswith("https://lumitrades.io/"))
+        self.assertTrue(blog.get("blogPost"))
+        for bp in blog["blogPost"]:
+            self.assertEqual(bp["@type"], "BlogPosting")
+            self.assertTrue(bp.get("description"))
+            self.assertEqual(bp["publisher"]["@id"], "https://lumitrades.io/#organization")
+            self.assertEqual(bp["mainEntityOfPage"]["@id"], bp["url"])
+        bc = next(b for b in blocks if b.get("@type") == "BreadcrumbList")
+        self.assertEqual(len(bc["itemListElement"]), 2)
+
+    def test_blog_post_jsonld(self):
+        blocks = self._blocks("blog/before-your-agent-pays/index.html")
+        art = next(b for b in blocks if b.get("@type") == "Article")
+        self.assertTrue(art.get("description"))
+        self.assertEqual(art["author"]["@id"], "https://lumitrades.io/#organization")
+        self.assertEqual(art["publisher"]["@id"], "https://lumitrades.io/#organization")
+        self.assertEqual(art["mainEntityOfPage"]["@id"], "https://lumitrades.io/blog/before-your-agent-pays/")
+        bc = next(b for b in blocks if b.get("@type") == "BreadcrumbList")
+        self.assertEqual(len(bc["itemListElement"]), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

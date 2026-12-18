@@ -36,8 +36,14 @@ def page(h, tp, V, gen_date, root=ROOT):
     url = h.SITE + "blog/"
     title = "Blog | Lumi Trades"
     desc = "Articles from Lumi Trades on AI agents, x402 payments and how to check who delivers before your agent pays."
-    ld = json.dumps([{"@context": "https://schema.org", "@type": "Blog", "name": "Lumi Trades blog", "url": url, "inLanguage": "en",
-                      "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f'{url}{p["slug"]}/', "datePublished": p["date"]} for p in ps]},
+    pub = {"@type": "Organization", "@id": h.SITE + "#organization", "name": "Lumi Trades", "url": h.SITE,
+           "logo": {"@type": "ImageObject", "url": h.SITE + "assets/icon-512.png"}}
+    auth = {"@type": "Organization", "@id": h.SITE + "#organization", "name": "Lumi Trades", "url": h.SITE}
+    ld = json.dumps([{"@context": "https://schema.org", "@type": "Blog", "name": "Lumi Trades blog", "description": desc,
+                      "url": url, "inLanguage": "en", "publisher": pub,
+                      "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "description": p["desc"],
+                                    "url": f'{url}{p["slug"]}/', "mainEntityOfPage": {"@type": "WebPage", "@id": f'{url}{p["slug"]}/'},
+                                    "datePublished": p["date"], "author": auth, "publisher": pub} for p in ps]},
                      {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                          {"@type": "ListItem", "position": 1, "name": "Lumi Trades", "item": h.SITE},
                          {"@type": "ListItem", "position": 2, "name": "Blog", "item": url}]}],
