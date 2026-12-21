@@ -928,6 +928,7 @@ class BlogJsonLd(unittest.TestCase):
         blocks = self._blocks("blog/index.html")
         blog = next(b for b in blocks if b.get("@type") == "Blog")
         self.assertTrue(blog.get("description"))
+        self.assertEqual(blog["isPartOf"], {"@id": "https://lumitrades.io/#website"})
         self.assertEqual(blog["publisher"]["@id"], "https://lumitrades.io/#organization")
         self.assertTrue(blog["publisher"]["logo"]["url"].startswith("https://lumitrades.io/"))
         self.assertTrue(blog.get("blogPost"))
@@ -943,11 +944,40 @@ class BlogJsonLd(unittest.TestCase):
         blocks = self._blocks("blog/before-your-agent-pays/index.html")
         art = next(b for b in blocks if b.get("@type") == "Article")
         self.assertTrue(art.get("description"))
+        self.assertEqual(art["isPartOf"], {"@id": "https://lumitrades.io/#website"})
         self.assertEqual(art["author"]["@id"], "https://lumitrades.io/#organization")
         self.assertEqual(art["publisher"]["@id"], "https://lumitrades.io/#organization")
         self.assertEqual(art["mainEntityOfPage"]["@id"], "https://lumitrades.io/blog/before-your-agent-pays/")
         bc = next(b for b in blocks if b.get("@type") == "BreadcrumbList")
         self.assertEqual(len(bc["itemListElement"]), 3)
+
+
+class SocialCardAltAndEntityGraph(unittest.TestCase):
+    """All pages carry og:image:alt + twitter:image:alt, and /about/ + /terms/ define #organization in JSON-LD."""
+    def test_social_image_alt_tags(self):
+        pages = [
+            "index.html", "trust/index.html", "top-sellers/index.html", "agents/index.html",
+            "prices/index.html", "pricing/index.html", "how-it-works/index.html", "trust-policy/index.html",
+            "about/index.html", "contact/index.html", "privacy/index.html", "terms/index.html",
+            "blog/index.html", "blog/before-your-agent-pays/index.html",
+            "sellers/x402-asksurf-ai/index.html", "es/trust/index.html",
+        ]
+        for rel in pages:
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                s = f.read()
+            self.assertRegex(s, r'<meta property="og:image:alt" content="[^"]+"', rel)
+            self.assertRegex(s, r'<meta name="twitter:image:alt" content="[^"]+"', rel)
+
+    def test_about_and_terms_define_organization_node(self):
+        for rel in ("about/index.html", "terms/index.html"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                s = f.read()
+            m = re.search(r'<script type="application/ld\+json">(.*?)<\/script>', s, re.S)
+            self.assertIsNotNone(m, rel)
+            blocks = json.loads(m.group(1))
+            orgs = [b for b in blocks if b.get("@type") == "Organization"]
+            self.assertEqual(len(orgs), 1, rel)
+            self.assertEqual(orgs[0]["@id"], "https://lumitrades.io/#organization", rel)
 
 
 if __name__ == "__main__":

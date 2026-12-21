@@ -40,7 +40,7 @@ def page(h, tp, V, gen_date, root=ROOT):
            "logo": {"@type": "ImageObject", "url": h.SITE + "assets/icon-512.png"}}
     auth = {"@type": "Organization", "@id": h.SITE + "#organization", "name": "Lumi Trades", "url": h.SITE}
     ld = json.dumps([{"@context": "https://schema.org", "@type": "Blog", "name": "Lumi Trades blog", "description": desc,
-                      "url": url, "inLanguage": "en", "publisher": pub,
+                      "url": url, "inLanguage": "en", "isPartOf": {"@id": h.SITE + "#website"}, "publisher": pub,
                       "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "description": p["desc"],
                                     "url": f'{url}{p["slug"]}/', "mainEntityOfPage": {"@type": "WebPage", "@id": f'{url}{p["slug"]}/'},
                                     "datePublished": p["date"], "author": auth, "publisher": pub} for p in ps]},
@@ -72,11 +72,13 @@ def page(h, tp, V, gen_date, root=ROOT):
 <meta property="og:image" content="{h.SITE}assets/og.jpg?v={V}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lumi wordmark under a Milky Way night sky">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@Lumisinsite">
 <meta name="twitter:title" content="Lumi Trades blog">
 <meta name="twitter:description" content="{E(desc)}">
 <meta name="twitter:image" content="{h.SITE}assets/og.jpg?v={V}">
+<meta name="twitter:image:alt" content="Lumi wordmark under a Milky Way night sky">
 <link rel="alternate" type="application/atom+xml" title="Lumi Trades" href="{h.SITE}feed.xml">
 <link rel="icon" href="../favicon.ico?v={V}" sizes="any">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v={V}" sizes="180x180">

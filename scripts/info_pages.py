@@ -151,7 +151,7 @@ ABOUT_DESC = ("Lumi is a test-buy evidence service for x402: it test-buys x402 s
 
 
 def about_page(h, tp, nav_items, V, gen_date):
-    ld = _ld(h, "about/", "About", ABOUT_DESC)
+    ld = [seo.organization(h._, "home")] + _ld(h, "about/", "About", ABOUT_DESC)
     body = f"""<main class="wrap cp-main ag-main">
 <p class="cp-crumb"><a href="../">Lumi Trades</a> › About</p>
 <h1>About Lumi Trades</h1>
@@ -184,7 +184,7 @@ def _callout(html):
 
 
 def terms_page(h, tp, nav_items, V, gen_date):
-    ld = _ld(h, "terms/", "Terms of use", TERMS_DESC)
+    ld = [seo.organization(h._, "home")] + _ld(h, "terms/", "Terms of use", TERMS_DESC)
     mail = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
     lic = f'<a href="{FEED_LICENCE}" target="_blank" rel="noopener">{FEED_LICENCE_NAME}</a>'
     body = f"""<main class="wrap cp-main ag-main tm-main">
