@@ -980,5 +980,28 @@ class SocialCardAltAndEntityGraph(unittest.TestCase):
             self.assertEqual(orgs[0]["@id"], "https://lumitrades.io/#organization", rel)
 
 
+class ManifestAndLlmsDiscovery(unittest.TestCase):
+    """site.webmanifest stays trust-only and llms.txt lists the main human pages."""
+    def test_manifest_is_valid_trust_only_json(self):
+        with open(os.path.join(ROOT, "site.webmanifest"), encoding="utf-8") as f:
+            m = json.load(f)
+        desc = m.get("description", "")
+        self.assertIn("x402 seller trust list", desc)
+        self.assertNotRegex(desc, r"(?i)paper[- ]trade|market analysis|trading")
+
+    def test_llms_txt_lists_core_pages(self):
+        with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
+            txt = f.read()
+        for url in (
+            "https://lumitrades.io/top-sellers/",
+            "https://lumitrades.io/blog/",
+            "https://lumitrades.io/about/",
+            "https://lumitrades.io/contact/",
+            "https://lumitrades.io/privacy/",
+            "https://lumitrades.io/terms/",
+        ):
+            self.assertIn(url, txt, url)
+
+
 if __name__ == "__main__":
     unittest.main()

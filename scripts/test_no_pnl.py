@@ -36,5 +36,11 @@ class NoPnl(unittest.TestCase):
             self.assertNotRegex(src, r"P&amp;L|unrealized_pnl|win rate|Win rate|track record", p)
 
 
+    def test_metadata_files_have_no_retired_trading_copy(self):
+        for rel in ("site.webmanifest", "llms.txt", "robots.txt", "feed.xml"):
+            src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+            self.assertNotRegex(src, r"(?i)paper[- ]trade|market analysis|trade slate|signal backtest|win rate|track record", rel)
+
+
 if __name__ == "__main__":
     unittest.main()

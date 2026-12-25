@@ -228,6 +228,12 @@ def llms_txt(prices, plans=(), groups=None):
 - [Home](https://lumitrades.io/): Lumi: x402 seller trust you can verify. How the seller checks work, the trust list and the agent API (also in es, pt, tr, ko, ja)
 - [How the trust score works](https://lumitrades.io/trust-policy/#score): selection, no pay-to-rank, disclosures and the score method (also in es, pt, tr, ko, ja)
 - [Prices and proof](https://lumitrades.io/prices/): every price copied from the live x402 quotes, with the date checked and links to dated proof ([JSON](https://lumitrades.io/prices/index.json))
+- [Top tested sellers by category](https://lumitrades.io/top-sellers/): sellers that delivered in at least 2 of their last 3 paid test-buys, grouped by category (also in es, pt, tr, ko, ja)
+- [Blog](https://lumitrades.io/blog/): Lumi's articles on x402 seller trust and AI-agent payments
+- [About](https://lumitrades.io/about/): what Lumi Trades is and how it works
+- [Contact](https://lumitrades.io/contact/): support, right-to-reply and security contact (also in es, pt, tr, ko, ja)
+- [Privacy](https://lumitrades.io/privacy/): what Lumi collects and keeps (also in es, pt, tr, ko, ja)
+- [Terms](https://lumitrades.io/terms/): terms of use for the site and API
 
 ## Prices (USD per call)
 {rows}
