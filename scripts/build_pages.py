@@ -288,8 +288,8 @@ def lang_index(en_src, langs):
         if b0 in body and b1 in body:
             body = body[:body.index(b0) + len(b0)] + "\n" + body[body.index(b1):]
     body = i18n.translate_html(body, L)
-    # asset / root paths: one level up (pages like trust/ and agents/ stay relative, i.e. inside this language)
-    fix = lambda h: re.sub(r'((?:href|src)=")(?=(?:assets/|favicon\.ico|site\.webmanifest|feed\.xml|blog/|sellers/|data/|pricing/|about/|terms/))', r"\1../", h)
+    # asset / root paths: one level up (Dec 28, 2026: prices/ added, for the homepage "see all prices" link) (pages like trust/ and agents/ stay relative, i.e. inside this language)
+    fix = lambda h: re.sub(r'((?:href|src)=")(?=(?:assets/|favicon\.ico|site\.webmanifest|feed\.xml|blog/|sellers/|data/|pricing/|prices/|about/|terms/))', r"\1../", h)
     head, body = fix(head), fix(body)
     head = head.replace('<script src="../assets/i18n.js', f'<script src="../assets/i18n/{L.code}.js?v={VERSION}" defer></script>\n<script src="../assets/i18n.js', 1)
     return head + "</head>" + body

@@ -1,8 +1,8 @@
 {
   "kind": "lumi_prices",
   "name": "Lumi Trades: x402 seller trust you can verify",
-  "as_of": "2026-12-28T08:08:17Z",
-  "as_of_ct": "Dec 28, 2026 2:08 AM CST",
+  "as_of": "2026-12-28T08:15:03Z",
+  "as_of_ct": "Dec 28, 2026 2:15 AM CST",
   "method": "Each price is copied from the live x402 402 quote of an unpaid GET to quote_url at as_of. Request quote_url yourself to see the current quote; the quote you pay against is the one that applies.",
   "intent": {
     "check a seller before paying": "https://api.lumitrades.io/v1/verdict?url=<x402 resource URL>"
@@ -353,7 +353,7 @@
       "endpoint": "POST /v1/trust/receipts/verify"
     },
     {
-      "name": "Wallet pattern check, free version, one identifier per call (10 a day per network and per wallet header, 5 a minute)",
+      "name": "Wallet pattern check for one identifier (10 a day per IP and per wallet sent in X-Lumi-Wallet, up to 5 a minute)",
       "endpoint": "GET /v1/fleet/check/free?subject="
     }
   ],

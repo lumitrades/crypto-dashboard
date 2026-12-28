@@ -59,9 +59,18 @@ TRUST_PRICES = [
     ("Verify a signed test-buy receipt", "POST /v1/trust/receipts/verify", "free"),
 ]
 PRICES = TRUST_PRICES
-AGENTS_ROUTES_TEXT = ("{t} paid routes, from {lo} to {hi} per call. Free trial: new Base and XRPL wallets get 3 free calls "
-                      "in total, usable on any paid route (send <code>X-Lumi-Trial: 1</code> and sign in with a Base wallet holding at least 0.01 USDC "
+# Dec 28, 2026 (Editor): the trial covers the fixed-price routes and high-value checks costing $0.10 or less
+# (trial.ts TRIAL_LIMITS.maxUsd = 0.10), not the wallet pattern check. {prices} = relative link to /prices/.
+AGENTS_ROUTES_TEXT = ("{t} fixed-price routes, from {lo} to {hi} per call. The high-value check and the wallet pattern check are on "
+                      "<a href=\"{prices}\">the full price list</a>. Free trial: new Base and XRPL wallets get 3 free calls "
+                      "in total, usable on those {t} routes and on high-value checks costing $0.10 or less "
+                      "(send <code>X-Lumi-Trial: 1</code> and sign in with a Base wallet holding at least 0.01 USDC "
                       "or an activated XRP Ledger account; one trial per wallet, not per chain; nothing is moved).")
+
+
+def prices_href(h):
+    """Relative link from /agents/ or /pricing/ to /prices/ (English-only): ../prices/, ../../prices/ under /<lang>/."""
+    return ("../../" if h.L.prefix else "../") + "prices/"
 
 
 def route_counts():
@@ -721,7 +730,7 @@ def agents_page(h, tp, nav_items, V, gen_date, vendors_doc=None):
 {ptable(FEED_PLANS)}
 <p class="meta">{_t("License: a current platform licence is required to redistribute Licensed Fields inside your product; Feed and Feed Pro are for your own use. Marked vet402 and x402-list fields stay under CC BY 4.0. Attribution required, no warranty. Prepaid credits never expire. 30-day plans, no auto-renew.")} {lk(API + "/v1/feed/license", _t("License terms"))} · {lk(API + "/v1/feed", _t("Feed docs"))}</p></section>
 <section class="card cp-sec" id="prices"><h2>{E(_t("Prices and free trial"))}</h2>
-<p>{_t(AGENTS_ROUTES_TEXT, **route_counts())}</p>
+<p>{_t(AGENTS_ROUTES_TEXT, prices=prices_href(h), **route_counts())}</p>
 <p class="meta">{_t("Prices per call in USD. If the data isn't fresh the API answers 503 and you are not charged. Free: <code>/openapi.json</code>, <code>/skill.md</code>, <code>/.well-known/x402</code>.")}</p></section>
 <section class="card cp-sec" id="pay"><h2>{E(_t("How to pay"))}</h2>
 <ul class="ag-list"><li>{_t("<b>USDC on Base</b> (eip155:8453), settled through Coinbase's x402 facilitator. Works with Coinbase AgentKit and any x402 client.")}</li>

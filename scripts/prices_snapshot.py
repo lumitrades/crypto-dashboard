@@ -51,7 +51,7 @@ FREE = [
     ("Verify a signed test-buy receipt", "POST /v1/trust/receipts/verify"),
     # Dec 28, 2026: free wallet pattern check, one identifier per call; cap from the API source
     # (fleet_guard.ts FLEET_GUARD.free: 10 a day per network and per wallet header, 5 a minute).
-    ("Wallet pattern check, free version, one identifier per call (10 a day per network and per wallet header, 5 a minute)",
+    ("Wallet pattern check for one identifier (10 a day per IP and per wallet sent in X-Lumi-Wallet, up to 5 a minute)",
      "GET /v1/fleet/check/free?subject="),
 ]
 PROOF = {

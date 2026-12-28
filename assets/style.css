@@ -928,3 +928,5 @@ p code,li code,td code{overflow-wrap:anywhere;word-break:break-word}
 .pr-main .cp-table td.mono{overflow-wrap:anywhere}
 .pr-main .cp-table td.num,.pr-main .cp-table td.pr-price{white-space:nowrap;overflow-wrap:normal}
 .pr-main .pr-plans td:nth-child(2){min-width:9.5em}
+/* /prices/: on desktop the "Quoted as" column is wide enough for each quote (e.g. "0.0005 RLUSD on XRP Ledger") to stay on one line */
+@media (min-width:901px){.pr-main #paid .pr-table th:nth-child(3),.pr-main #paid .pr-table td:nth-child(3){min-width:16em}}

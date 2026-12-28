@@ -163,15 +163,16 @@ class SitePages(unittest.TestCase):
         self.assertNotIn("m", c)
         self.assertEqual(c["t"], 4)  # Oct 29, 2026: /v1/trust/check is free
         self.assertEqual((c["lo"], c["hi"]), ("$0.005", "$0.02"))
-        txt = sp.AGENTS_ROUTES_TEXT.format(**c)
-        self.assertIn("4 paid routes", txt)
+        txt = sp.AGENTS_ROUTES_TEXT.format(prices="../prices/", **c)
+        self.assertIn("4 fixed-price routes", txt)
+        self.assertIn('<a href="../prices/">the full price list</a>', txt)
         self.assertNotRegex(txt.lower(), r"market data|policy brief")
 
     def test_homepage_count_matches_tables(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
             h = f.read()
         c = sp.route_counts()
-        self.assertIn(f'Paid routes from <b class="mono">{c["lo"]}</b> to <b class="mono">{c["hi"]}</b> per call', h)
+        self.assertIn(f'{c["t"]} fixed-price routes cost <b class="mono">{c["lo"]}</b> to <b class="mono">{c["hi"]}</b> per call', h)
         self.assertNotIn("17 paid routes", h)
 
     def test_trial_text_covers_base_and_xrpl(self):

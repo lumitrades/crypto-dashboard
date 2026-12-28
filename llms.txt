@@ -47,7 +47,7 @@
 - `GET /v1/trust/vendors`: Vendor trust list and seller lookup, free
 - `POST /v1/trust/receipts/verify`: Verify a signed test-buy receipt, free
 - `GET /v1/trust/check/high-value?url=&amount=`: the free check's label and score plus a live re-check and an amount-bound signed receipt, 0.5% of the amount, min $0.005, max $0.25 per call
-- `GET /v1/fleet/check?subject=`: wallet pattern check, a dated label on whether a wallet address, seller domain or seller URL matches an automated payment pattern Lumi has observed on public ledgers (a pattern observation, not a finding of intent or wrongdoing), $0.0005 per identifier checked; method: https://api.lumitrades.io/v1/fleet/methodology
+- `GET /v1/fleet/check?subject=`: Wallet pattern check, a dated label on whether a wallet address, seller domain or seller URL matches an automated payment pattern Lumi has observed on public ledgers (a pattern observation, not a finding of intent or wrongdoing), $0.0005 per identifier checked, up to 20 per request, paid on the XRP Ledger or Stellar; method: https://api.lumitrades.io/v1/fleet/methodology
 
 ## Seller monitoring and trust data feed (x402, 30-day plans, no auto-renew)
 - Watch Free: $0. 1 endpoint: a daily quote check, no test-buys
