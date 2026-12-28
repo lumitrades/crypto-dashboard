@@ -14,8 +14,13 @@ live 402 does not quote.
 file only when an amount, asset, chain or payTo in a live quote differs from the snapshot (XRP moves with the XRP/USD
 rate, so in practice about once a day), and never on a USD-pegged mismatch with the site table or a non-402 answer:
 those exit 1 and the old snapshot stays (publish.sh only warns).
+
+Dec 28, 2026: two more paid routes from the live /.well-known/x402 are appended after the four fixed routes:
+GET /v1/trust/check/high-value (price depends on the stated amount: the 402 quote's own note gives the rule, the minimum
+and the maximum; checked against live quotes at several amounts) and GET /v1/fleet/check (fixed, per call on the XRP
+Ledger or Stellar). The four existing entries keep their fields unchanged; the new entries add fields only.
 """
-import datetime as dt, json, os, sys, urllib.request
+import datetime as dt, json, os, re, sys, urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +37,10 @@ ROUTES = [
     ("receipts", "GET /v1/trust/receipts?seller=", "/v1/trust/receipts"),   # bare path: the live 402 quote, no seller named
     ("batch_check", "GET /v1/check/batch?urls=", f"/v1/check/batch?urls={EX},data.example.org"),
 ]
+# Routes added Dec 28, 2026 (after the four above, so existing entries keep their place).
+HV_PATH = f"/v1/trust/check/high-value?url={EX}&amount=1"   # amount=1 quotes the minimum; the price depends on amount
+HV_PROBE_AMOUNTS = ("1", "10", "100")   # floor, the note's own example, and the cap
+FLEET_PATH = "/v1/fleet/check?subject=api.example.com"
 DECIMALS = {"eip155:8453": 6, "stellar:pubnet": 7}   # atomic units; XRP is in drops (6); XRPL IOUs are decimal strings
 CHAIN = {"eip155:8453": "Base", "xrpl:0": "XRP Ledger", "stellar:pubnet": "Stellar"}
 FREE = [
@@ -97,6 +106,113 @@ def _accepts(q, ep, usd):
     return opts
 
 
+def _quote(path):
+    status, q = _get(API + path)
+    if status != 402:
+        raise SystemExit(f"prices_snapshot: {path} answered {status}, not a 402 quote")
+    return q
+
+
+def _usd_of(opts):
+    """The one USD price a quote's USD-pegged options agree on, or refuse."""
+    vals = {float(o["amount"]) for o in opts if o["usd_pegged"]}
+    if len(vals) != 1:
+        raise SystemExit(f"prices_snapshot: USD-pegged options disagree within one quote: {sorted(vals)}")
+    return vals.pop()
+
+
+def _num(v):
+    return f"{v:.6f}".rstrip("0").rstrip(".")
+
+
+def _accepts_rule(q, ep):
+    """Like _accepts, but for a route with no fixed site-table price: listed networks only, one row per option."""
+    opts, seen = [], set()
+    for a in q.get("accepts", []):
+        if a.get("network") not in CHAIN:
+            print(f"prices_snapshot: {ep}: left out an option on {a.get('network')} (network not listed on the site)", file=sys.stderr)
+            continue
+        o = _amount(a)
+        key = (o["network"], o["asset"], o["amount"], o["pay_to"])
+        if key not in seen:
+            seen.add(key)
+            opts.append(o)
+    if not opts:
+        raise SystemExit(f"prices_snapshot: {ep}: the live 402 quote has no option on a listed network")
+    return opts
+
+
+HV_NOTE = re.compile(r"(\d+(?:\.\d+)?)% of the stated payment amount \(amount, USD\), minimum \$(\d+(?:\.\d+)?), "
+                     r"maximum \$(\d+(?:\.\d+)?)")
+HV_EXAMPLE = re.compile(r"amount=(\d+(?:\.\d+)?) costs \$(\d+(?:\.\d+)?)")
+
+
+def _hv_price(amount, pct, lo, hi):
+    return min(max(amount * pct / 100, lo), hi)
+
+
+def high_value_entry(wallets):
+    """The high-value check: priced as a share of the stated amount, with a floor and a cap. The rule, minimum and
+    maximum are copied from the live 402 quote's note and checked against live quotes at several amounts (and the
+    note's own example); any disagreement stops the refresh, like a fixed price that disagrees with the site table."""
+    ep = "GET /v1/trust/check/high-value?url=&amount="
+    q = _quote(HV_PATH)
+    note = q.get("note") or ""
+    m = HV_NOTE.search(note)
+    if not m:
+        raise SystemExit(f"prices_snapshot: {ep}: the live 402 quote no longer states its price rule in the known form")
+    pct, lo, hi = (float(x) for x in m.groups())
+    rule = m.group(0)
+    checks = [(a, None) for a in HV_PROBE_AMOUNTS]
+    ex = HV_EXAMPLE.search(note)
+    if ex and ex.group(1) not in HV_PROBE_AMOUNTS:
+        checks.append((ex.group(1), float(ex.group(2))))
+    elif ex:
+        checks = [(a, float(ex.group(2)) if a == ex.group(1) else s) for a, s in checks]
+    quotes = {"1": q}
+    for amount, stated in checks:
+        qa = quotes.get(amount) or _quote(f"/v1/trust/check/high-value?url={EX}&amount={amount}")
+        if (qa.get("note") or "") != note:
+            raise SystemExit(f"prices_snapshot: {ep}: the price rule differs between live quotes (amount={amount})")
+        got = _usd_of(_accepts_rule(qa, f"{ep} (amount={amount})"))
+        want = _hv_price(float(amount), pct, lo, hi)
+        if abs(got - want) > 1e-9 or (stated is not None and abs(stated - got) > 1e-9):
+            raise SystemExit(f"prices_snapshot: {ep}: amount={amount} quotes ${got}, the rule '{rule}' gives ${_num(want)}")
+    opts = _accepts_rule(q, ep)
+    for o in opts:
+        wallets.setdefault(o["network"], o["pay_to"])
+    return {"route": "high_value_check", "endpoint": ep, "price_usd": _num(lo), "quote_url": API + HV_PATH,
+            "accepts": opts, "xrp_note": XRP_NOTE,
+            "price_varies": True, "price_rule": rule, "price_min_usd": _num(lo), "price_max_usd": _num(hi),
+            "price_percent": _num(pct), "quoted_amount_usd": "1",
+            "price_note": "price_usd and accepts are the quote for amount=1 (the minimum); the price depends on the stated amount, see price_rule."}
+
+
+FLEET_DESC = re.compile(r"(\d+(?:\.\d+)?) USD per call")
+
+
+def fleet_entry(wallets):
+    """The wallet pattern check: a fixed per-call price, copied from the live 402 quote and checked against the
+    price the same quote's resource description states."""
+    ep = "GET /v1/fleet/check?subject="
+    q = _quote(FLEET_PATH)
+    opts = _accepts_rule(q, ep)
+    usd = _usd_of(opts)
+    m = FLEET_DESC.search((q.get("resource") or {}).get("description") or "")
+    if not m or abs(float(m.group(1)) - usd) > 1e-12:
+        raise SystemExit(f"prices_snapshot: {ep}: the live 402 quote (${_num(usd)}) and its description ({m and m.group(1)}) disagree")
+    for o in opts:
+        wallets.setdefault(o["network"], o["pay_to"])
+    entry = {"route": "fleet_check", "endpoint": ep, "price_usd": _num(usd), "quote_url": API + FLEET_PATH,
+             "accepts": opts, "xrp_note": XRP_NOTE}
+    if q.get("note"):
+        entry["networks_note"] = q["note"]
+    return entry
+
+
+XRP_NOTE = "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of."
+
+
 def snapshot():
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     table = {ep: pr for _, ep, pr in sp.TRUST_PRICES}
@@ -111,7 +227,9 @@ def snapshot():
         for o in opts:
             wallets.setdefault(o["network"], o["pay_to"])
         paid.append({"route": route, "endpoint": ep, "price_usd": usd, "quote_url": API + path,
-                     "accepts": opts, "xrp_note": "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of."})
+                     "accepts": opts, "xrp_note": XRP_NOTE})
+    paid.append(high_value_entry(wallets))
+    paid.append(fleet_entry(wallets))
     return {
         "kind": "lumi_prices",
         "name": "Lumi Trades: x402 seller trust you can verify",
@@ -165,7 +283,8 @@ if __name__ == "__main__":
             print(os.path.relpath(OUT, ROOT))
     elif "--check" in sys.argv:
         old = json.load(open(OUT))
-        strip = lambda d: [(p["endpoint"], p["price_usd"], [(o["network"], o["asset"], o["amount"], o["pay_to"]) for o in p["accepts"] if o["usd_pegged"]]) for p in d["paid"]]
+        strip = lambda d: [(p["endpoint"], p["price_usd"], p.get("price_rule"), p.get("price_min_usd"), p.get("price_max_usd"),
+                            [(o["network"], o["asset"], o["amount"], o["pay_to"]) for o in p["accepts"] if o["usd_pegged"]]) for p in d["paid"]]
         if strip(old) != strip(snap):
             raise SystemExit("prices_snapshot: prices/index.json no longer matches the live 402 quotes; rerun without --check")
         print("prices_snapshot: snapshot matches the live 402 quotes (USD-pegged assets)")

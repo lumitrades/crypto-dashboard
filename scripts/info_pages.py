@@ -96,6 +96,11 @@ PRICES_TITLE = "Prices and proof: x402 seller checks | Lumi Trades"
 # amounts). Nov 25, 2026: dropped "a quote check" at $0.02 (no such paid route since PP-042 made the check free).
 PRICES_DESC = ("Lumi Trades prices, copied from the live x402 quotes and dated: $0.01 to check a seller before "
                "paying, $0.02 for a seller report. JSON too.")   # <=155 chars, no "&" or quotes
+# Short plain description under the endpoint, only for the routes added Dec 28, 2026 (the four older rows are unchanged).
+PAID_ROUTE_WHAT = {
+    "high_value_check": "High-value check: the free check's allow, warn or block label, plus a live re-check, bound to the stated amount",
+    "fleet_check": "Wallet pattern check: a dated pattern-match label for one identifier",
+}
 PRICES_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "prices", "index.json")
 
 
@@ -106,11 +111,27 @@ def prices_page(h, tp, nav_items, V, gen_date):
     with open(PRICES_JSON, encoding="utf-8") as f:
         snap = json.load(f)
     lk = lambda href, txt: f'<a href="{E(href)}" target="_blank" rel="noopener">{E(txt)}</a>'
+    def usd_cell(p):
+        # A route priced by a rule (Dec 28, 2026: the high-value check) shows the rule copied from its live 402 quote.
+        if p.get("price_varies") and p.get("price_rule"):
+            return f'<td class="num">{E(p["price_rule"])}</td>'
+        return f'<td class="num mono">${E(p["price_usd"])}</td>'
+
+    def quoted_cell(p):
+        lines = [E(f'{o["amount"]} {o["asset"]} on {o["chain"]}') for o in p["accepts"]]
+        if p.get("quoted_amount_usd"):
+            lines.append(E(f'quote for amount={p["quoted_amount_usd"]}'))
+        return '<td class="mono">' + "<br>".join(lines) + "</td>"
+
+    def endpoint_cell(p):
+        what = PAID_ROUTE_WHAT.get(p["route"])
+        return f'<td class="mono">{E(p["endpoint"])}' + (f'<br><span class="meta">{E(what)}</span>' if what else "") + "</td>"
+
     rows = "".join(
-        f'<tr><td class="mono">{E(p["endpoint"])}</td><td class="num mono">${E(p["price_usd"])}</td><td class="mono">'
-        + "<br>".join(E(f'{o["amount"]} {o["asset"]} on {o["chain"]}') for o in p["accepts"])
-        + "</td><td>" + (lk(snap["proof"]["x402_discovery"], "Quote in x402 discovery") if "{id}" in p["quote_url"] else lk(p["quote_url"], "Live quote"))
+        "<tr>" + endpoint_cell(p) + usd_cell(p) + quoted_cell(p)
+        + "<td>" + (lk(snap["proof"]["x402_discovery"], "Quote in x402 discovery") if "{id}" in p["quote_url"] else lk(p["quote_url"], "Live quote"))
         + "</td></tr>" for p in snap["paid"])
+    notes = "".join(f' {E(p["endpoint"])}: {E(p["networks_note"])}' for p in snap["paid"] if p.get("networks_note"))
     free = "".join(f'<li><code>{E(x["endpoint"])}</code>: {E(x["name"])}, free</li>' for x in snap["free"])
     pay_to = "".join(f'<li>{E(w["chain"])}: <code>{E(w["address"])}</code></li>' for w in snap["pay_to"])
     pr = snap["proof"]
@@ -125,7 +146,7 @@ def prices_page(h, tp, nav_items, V, gen_date):
 <p class="cp-lede">x402 seller trust you can verify. <b>Check a seller before paying:</b> <code>GET https://api.lumitrades.io/v1/verdict?url=</code>, one signed label for <b class="mono">$0.01</b>. Every price below is copied from the live x402 quote, checked <time datetime="{E(snap["as_of"])}">{E(snap["as_of_ct"])}</time> (US Central). Machine-readable: <a href="index.json">prices/index.json</a>.</p>
 <section class="card cp-sec" id="paid"><h2>Paid per call (x402)</h2>
 <div class="cp-tablewrap"><table class="cp-table cp-stack pr-table"><thead><tr><th>Endpoint</th><th class="num">USD</th><th>Quoted as</th><th>Check it</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="meta">XRP is quoted at the live XRP/USD rate on every call; the XRP amount shown is the quote at the time above. The quote you pay against is the one that applies. {E(snap["never_charged"])}</p></section>
+<p class="meta">XRP is quoted at the live XRP/USD rate on every call; the XRP amount shown is the quote at the time above. The quote you pay against is the one that applies. {E(snap["never_charged"])}{notes}</p></section>
 <section class="card cp-sec" id="free"><h2>Free</h2><ul>{free}</ul></section>
 <section class="card cp-sec" id="pay-to"><h2>Where payments go</h2>
 <p>{E(snap["pay_to_rule"])}</p><ul>{pay_to}</ul></section>

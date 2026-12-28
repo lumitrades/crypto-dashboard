@@ -1,6 +1,6 @@
 """Checks for /agents/ and homepage claims that must match the price tables (audit 2026-10-23 L-6/L-7/L-8, L-1).
 Run: python3 scripts/test_site_pages.py"""
-import json, os, re, sys, unittest
+import html, json, os, re, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_pages as sp
@@ -33,7 +33,11 @@ class SitePages(unittest.TestCase):
         with open(os.path.join(ROOT, "prices", "index.json"), encoding="utf-8") as f:
             snap = json.load(f)
         table = {ep: pr for _, ep, pr in sp.TRUST_PRICES if pr != "free"}
-        self.assertEqual({p["endpoint"]: "$" + p["price_usd"] for p in snap["paid"]}, table)
+        # Dec 28, 2026: two paid routes from the live /.well-known/x402 were appended (high-value check, wallet pattern
+        # check). They are not TRUST_PRICES rows (/agents/ and /pricing/ unchanged), so compare the table routes only.
+        self.assertEqual({p["endpoint"]: "$" + p["price_usd"] for p in snap["paid"] if p["endpoint"] in table}, table)
+        self.assertEqual([p["route"] for p in snap["paid"]][4:], ["high_value_check", "fleet_check"])
+        self.assertEqual(len(snap["paid"]), len(table) + 2)
         for p in snap["paid"]:
             self.assertTrue(p["accepts"])
             for o in p["accepts"]:
@@ -51,6 +55,8 @@ class SitePages(unittest.TestCase):
         with open(os.path.join(ROOT, "prices", "index.json"), encoding="utf-8") as f:
             snap = json.load(f)
         prices = {"$" + p["price_usd"] for p in snap["paid"]}
+        # Dec 28, 2026: the variable high-value check also quotes its minimum and maximum.
+        prices |= {"$" + p[k] for p in snap["paid"] for k in ("price_min_usd", "price_max_usd") if k in p}
         desc = info_pages.PRICES_DESC
         self.assertLessEqual(len(desc), 155)
         for amt in re.findall(r"\$\d+(?:\.\d+)?", desc):
@@ -64,8 +70,11 @@ class SitePages(unittest.TestCase):
         import re
         with open(os.path.join(ROOT, "prices", "index.json"), encoding="utf-8") as f:
             snap = json.load(f)
-        usd = sorted(float(p["price_usd"]) for p in snap["paid"])
-        fmt = lambda v: "$" + ("%.3f" % v).rstrip("0").rstrip(".") if v < 0.01 else "$%.2f" % v
+        # Dec 28, 2026: /v1/fleet/check ($0.0005, wallet pattern check) joined prices/index.json. The badge is unchanged
+        # pending copy review (roadmap P3 "Hero price badge vs variable routes"), so it is tied to the lowest fixed
+        # per-call price of the seller-check routes, not to the fleet check.
+        usd = sorted(float(p["price_usd"]) for p in snap["paid"] if p["route"] != "fleet_check" and not p.get("price_varies"))
+        fmt = lambda v: "$" + ("%.4f" % v).rstrip("0").rstrip(".") if v < 0.01 else "$%.2f" % v
         want = fmt(usd[0])
         self.assertEqual(want, "$0.005")
         paid_paths = {p["endpoint"].split()[1].split("?")[0] for p in snap["paid"]}
@@ -93,6 +102,31 @@ class SitePages(unittest.TestCase):
             flow = re.search(r'<ol class="lg-flow">.*?<code translate="no">GET api\.lumitrades\.io(/[^?<]+)', page, re.S)
             self.assertIsNotNone(flow, lang)
             self.assertIn(flow.group(1), paid_paths, lang or "en")
+
+    def test_prices_added_routes(self):
+        """Dec 28, 2026: /prices/ and prices/index.json list the high-value check (variable price: rule + min/max copied
+        from its live 402 quote) and the wallet pattern check, after the four older routes."""
+        with open(os.path.join(ROOT, "prices", "index.json"), encoding="utf-8") as f:
+            snap = json.load(f)
+        with open(os.path.join(ROOT, "prices", "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        by = {p["route"]: p for p in snap["paid"]}
+        hv, fl = by["high_value_check"], by["fleet_check"]
+        self.assertTrue(hv["price_varies"])
+        self.assertEqual(hv["price_usd"], hv["price_min_usd"])
+        self.assertIn(f'minimum ${hv["price_min_usd"]}', hv["price_rule"])
+        self.assertIn(f'maximum ${hv["price_max_usd"]}', hv["price_rule"])
+        self.assertIn(f'{hv["price_percent"]}% of the stated payment amount', hv["price_rule"])
+        for o in hv["accepts"]:
+            if o["usd_pegged"]:
+                self.assertEqual(float(o["amount"]), float(hv["price_min_usd"]))
+        self.assertNotIn("eip155:8453", {o["network"] for o in fl["accepts"]})   # live quote: XRPL or Stellar only
+        esc = lambda t: html.escape(t, quote=True)
+        for s_ in (hv["endpoint"], fl["endpoint"], hv["price_rule"], "$" + fl["price_usd"],
+                   "High-value check: the free check", "Wallet pattern check: a dated pattern-match label",
+                   f'quote for amount={hv["quoted_amount_usd"]}', fl["networks_note"]):
+            self.assertIn(esc(s_), page, s_)
+        self.assertNotRegex(json.dumps([hv, fl]).lower(), r"solana|scam")
 
     def test_prices_page_and_llms_routing(self):
         with open(os.path.join(ROOT, "prices", "index.html"), encoding="utf-8") as f:

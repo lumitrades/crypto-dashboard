@@ -1,8 +1,8 @@
 {
   "kind": "lumi_prices",
   "name": "Lumi Trades: x402 seller trust you can verify",
-  "as_of": "2026-12-26T11:26:53Z",
-  "as_of_ct": "Dec 26, 2026 5:26 AM CST",
+  "as_of": "2026-12-28T07:59:49Z",
+  "as_of_ct": "Dec 28, 2026 1:59 AM CST",
   "method": "Each price is copied from the live x402 402 quote of an unpaid GET to quote_url at as_of. Request quote_url yourself to see the current quote; the quote you pay against is the one that applies.",
   "intent": {
     "check a seller before paying": "https://api.lumitrades.io/v1/verdict?url=<x402 resource URL>"
@@ -27,8 +27,8 @@
           "network": "xrpl:0",
           "chain": "XRP Ledger",
           "asset": "XRP",
-          "amount": "0.0125",
-          "amount_raw": "12500",
+          "amount": "0.0131",
+          "amount_raw": "13100",
           "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
           "usd_pegged": false
         },
@@ -81,8 +81,8 @@
           "network": "xrpl:0",
           "chain": "XRP Ledger",
           "asset": "XRP",
-          "amount": "0.0249",
-          "amount_raw": "24900",
+          "amount": "0.0261",
+          "amount_raw": "26100",
           "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
           "usd_pegged": false
         },
@@ -135,8 +135,8 @@
           "network": "xrpl:0",
           "chain": "XRP Ledger",
           "asset": "XRP",
-          "amount": "0.0063",
-          "amount_raw": "6300",
+          "amount": "0.0066",
+          "amount_raw": "6600",
           "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
           "usd_pegged": false
         },
@@ -189,8 +189,8 @@
           "network": "xrpl:0",
           "chain": "XRP Ledger",
           "asset": "XRP",
-          "amount": "0.01",
-          "amount_raw": "10000",
+          "amount": "0.0105",
+          "amount_raw": "10500",
           "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
           "usd_pegged": false
         },
@@ -223,6 +223,113 @@
         }
       ],
       "xrp_note": "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of."
+    },
+    {
+      "route": "high_value_check",
+      "endpoint": "GET /v1/trust/check/high-value?url=&amount=",
+      "price_usd": "0.005",
+      "quote_url": "https://api.lumitrades.io/v1/trust/check/high-value?url=https%3A%2F%2Fapi.example.com%2Fv1%2Fdata&amount=1",
+      "accepts": [
+        {
+          "network": "eip155:8453",
+          "chain": "Base",
+          "asset": "USDC",
+          "amount": "0.005",
+          "amount_raw": "5000",
+          "pay_to": "0x5E617bac19912e6d212CB303ae84655E9E203532",
+          "usd_pegged": true
+        },
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "XRP",
+          "amount": "0.0066",
+          "amount_raw": "6600",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": false
+        },
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "RLUSD",
+          "amount": "0.005",
+          "amount_raw": "0.005",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": true
+        },
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "USDC",
+          "amount": "0.005",
+          "amount_raw": "0.005",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": true
+        },
+        {
+          "network": "stellar:pubnet",
+          "chain": "Stellar",
+          "asset": "USDC",
+          "amount": "0.005",
+          "amount_raw": "50000",
+          "pay_to": "GCKTH26VNR4H4WLCXS5DX6563XRQQXWP5QKQWFD6CHOGTZJ2N5GKBU2L",
+          "usd_pegged": true
+        }
+      ],
+      "xrp_note": "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of.",
+      "price_varies": true,
+      "price_rule": "0.5% of the stated payment amount (amount, USD), minimum $0.005, maximum $0.25",
+      "price_min_usd": "0.005",
+      "price_max_usd": "0.25",
+      "price_percent": "0.5",
+      "quoted_amount_usd": "1",
+      "price_note": "price_usd and accepts are the quote for amount=1 (the minimum); the price depends on the stated amount, see price_rule."
+    },
+    {
+      "route": "fleet_check",
+      "endpoint": "GET /v1/fleet/check?subject=",
+      "price_usd": "0.0005",
+      "quote_url": "https://api.lumitrades.io/v1/fleet/check?subject=api.example.com",
+      "accepts": [
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "XRP",
+          "amount": "0.0007",
+          "amount_raw": "700",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": false
+        },
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "RLUSD",
+          "amount": "0.0005",
+          "amount_raw": "0.0005",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": true
+        },
+        {
+          "network": "xrpl:0",
+          "chain": "XRP Ledger",
+          "asset": "USDC",
+          "amount": "0.0005",
+          "amount_raw": "0.0005",
+          "pay_to": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+          "usd_pegged": true
+        },
+        {
+          "network": "stellar:pubnet",
+          "chain": "Stellar",
+          "asset": "USDC",
+          "amount": "0.0005",
+          "amount_raw": "5000",
+          "pay_to": "GCKTH26VNR4H4WLCXS5DX6563XRQQXWP5QKQWFD6CHOGTZJ2N5GKBU2L",
+          "usd_pegged": true
+        }
+      ],
+      "xrp_note": "XRP is quoted at the live XRP/USD rate on every call; the XRP amount here is the quote at as_of.",
+      "networks_note": "Per-call x402 payment: XRPL (XRP, RLUSD or USDC) or Stellar USDC. Base USDC is not offered per call (the amount is below the Base facilitator minimum); on Base, buy the $4 pack and send its key in X-Lumi-Fleet-Key."
     }
   ],
   "free": [
