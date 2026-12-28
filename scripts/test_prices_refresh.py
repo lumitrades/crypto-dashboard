@@ -116,11 +116,15 @@ class AddedRoutes(unittest.TestCase):
                 amount = path.split("amount=")[1]
                 return status, {"accepts": _opts(hv[amount]), "note": note}
             if path.startswith("/v1/fleet/check"):
-                desc = fleet_desc if fleet_desc is not None else f"Lumi wallet pattern check: dated pattern-match label for 1 identifier(s), {fleet:g} USD per call, cache 1h."
-                return status, {"accepts": _opts(fleet, base=False), "resource": {"description": desc},
+                n = 2 if "," in path else 1
+                price = fleet * n if self.two_scales else fleet
+                desc = fleet_desc if fleet_desc is not None else f"Lumi wallet pattern check: dated pattern-match label for {n} identifier(s), {fleet:g} USD per call, cache 1h."
+                return status, {"accepts": _opts(price, base=False), "resource": {"description": desc},
                                 "note": "Per-call x402 payment: XRPL or Stellar."}
             raise AssertionError(url)
         return _get
+
+    two_scales = True
 
     def setUp(self):
         self.real = ps._get
@@ -163,6 +167,19 @@ class AddedRoutes(unittest.TestCase):
         self.assertEqual(e["price_usd"], "0.0005")
         self.assertEqual([o["network"] for o in e["accepts"]], ["xrpl:0", "xrpl:0", "stellar:pubnet"])
         self.assertIn("networks_note", e)
+
+    def test_fleet_per_identifier_rule_recorded(self):
+        ps._get = self.fake()
+        e = ps.fleet_entry({})
+        self.assertEqual(e["price_per"], "identifier")
+        self.assertEqual(e["price_rule"], "$0.0005 per identifier checked; a request with n identifiers costs n x $0.0005.")
+        self.assertIn("2 identifiers $0.001", e["price_rule_checked"])
+
+    def test_fleet_two_identifiers_not_double_refuses(self):
+        self.two_scales = False   # two identifiers quoted at the one-identifier price
+        ps._get = self.fake()
+        with self.assertRaises(SystemExit):
+            ps.fleet_entry({})
 
     def test_fleet_description_disagrees_refuses(self):
         ps._get = self.fake(fleet_desc="dated pattern-match label, 0.001 USD per call")

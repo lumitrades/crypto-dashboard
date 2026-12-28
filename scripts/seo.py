@@ -181,6 +181,13 @@ MARKET_IDEAS_NOTICE = ""  # retired Oct 25, 2026
 # Labels every Lumi check answer carries (summary_facts.label), and the high-value check price (0.5% of the amount).
 CHECK_LABELS = "checks_passed / check_first / checks_failed / no_data"
 HIGH_VALUE_PRICE = "0.5% of the amount, min $0.005, max $0.25"
+# Wallet pattern check (fleet guard), live. $0.0005 per identifier checked (live quotes:
+# 1 identifier $0.0005, 2 identifiers $0.001); per call on XRPL or Stellar, Base through the $4 pack.
+FLEET_ROW = ("- `GET /v1/fleet/check?subject=`: wallet pattern check, a dated label on whether a wallet address, seller domain "
+             "or seller URL matches an automated payment pattern Lumi has observed on public ledgers (a pattern observation, "
+             "not a finding of intent or wrongdoing), $0.0005 per identifier checked; method: "
+             "https://api.lumitrades.io/v1/fleet/methodology")
+
 HIGH_VALUE_ROW = (f"- `GET /v1/trust/check/high-value?url=&amount=`: the free check's label and score plus a live re-check and an "
                   f"amount-bound signed receipt, {HIGH_VALUE_PRICE} per call")
 
@@ -193,6 +200,8 @@ def llms_txt(prices, plans=(), groups=None):
         rows = "\n\n".join(f"### {g}\n" + "\n".join(line(*x) for x in items) for g, items in groups)
         # The high-value check is priced by amount, not per call, so it is not a TRUST_PRICES row (2026-10-30).
         rows += "\n" + HIGH_VALUE_ROW
+        # Dec 28, 2026: the wallet pattern check is live (GET /v1/fleet/check answers 402); priced per identifier checked.
+        rows += "\n" + FLEET_ROW
     else:
         rows = "\n".join(line(*x) for x in prices)
     plan_rows = "\n".join(f"- {n}: {fmt.format(p=p)}. {d}" for n, (fmt, p), d in plans)

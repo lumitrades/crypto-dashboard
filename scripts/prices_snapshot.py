@@ -41,6 +41,7 @@ ROUTES = [
 HV_PATH = f"/v1/trust/check/high-value?url={EX}&amount=1"   # amount=1 quotes the minimum; the price depends on amount
 HV_PROBE_AMOUNTS = ("1", "10", "100")   # floor, the note's own example, and the cap
 FLEET_PATH = "/v1/fleet/check?subject=api.example.com"
+FLEET_PATH_TWO = "/v1/fleet/check?subject=api.example.com,data.example.org"   # two identifiers: checks the per-identifier price
 DECIMALS = {"eip155:8453": 6, "stellar:pubnet": 7}   # atomic units; XRP is in drops (6); XRPL IOUs are decimal strings
 CHAIN = {"eip155:8453": "Base", "xrpl:0": "XRP Ledger", "stellar:pubnet": "Stellar"}
 FREE = [
@@ -48,6 +49,10 @@ FREE = [
     ("Signed check from Lumi's record (same label as /v1/verdict)", "GET /v1/check?url="),
     ("Seller lookup and vendor trust list", "GET /v1/trust/vendors"),
     ("Verify a signed test-buy receipt", "POST /v1/trust/receipts/verify"),
+    # Dec 28, 2026: free wallet pattern check, one identifier per call; cap from the API source
+    # (fleet_guard.ts FLEET_GUARD.free: 10 a day per network and per wallet header, 5 a minute).
+    ("Wallet pattern check, free version, one identifier per call (10 a day per network and per wallet header, 5 a minute)",
+     "GET /v1/fleet/check/free?subject="),
 ]
 PROOF = {
     "test_buy_wallets": f"{API}/v1/check/wallets",
@@ -203,8 +208,15 @@ def fleet_entry(wallets):
         raise SystemExit(f"prices_snapshot: {ep}: the live 402 quote (${_num(usd)}) and its description ({m and m.group(1)}) disagree")
     for o in opts:
         wallets.setdefault(o["network"], o["pay_to"])
+    # Per identifier (Dec 28, 2026): the live quote for two identifiers must be exactly twice the one-identifier quote.
+    usd2 = _usd_of(_accepts_rule(_quote(FLEET_PATH_TWO), f"{ep} (two identifiers)"))
+    if abs(usd2 - 2 * usd) > 1e-9:
+        raise SystemExit(f"prices_snapshot: {ep}: two identifiers quote ${_num(usd2)}, not twice the one-identifier quote ${_num(usd)}")
     entry = {"route": "fleet_check", "endpoint": ep, "price_usd": _num(usd), "quote_url": API + FLEET_PATH,
-             "accepts": opts, "xrp_note": XRP_NOTE}
+             "accepts": opts, "xrp_note": XRP_NOTE,
+             "price_per": "identifier",
+             "price_rule": f"${_num(usd)} per identifier checked; a request with n identifiers costs n x ${_num(usd)}.",
+             "price_rule_checked": f"live unpaid quotes: 1 identifier ${_num(usd)}, 2 identifiers ${_num(usd2)}"}
     if q.get("note"):
         entry["networks_note"] = q["note"]
     return entry

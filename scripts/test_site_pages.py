@@ -79,12 +79,12 @@ class SitePages(unittest.TestCase):
         self.assertEqual(want, "$0.005")
         paid_paths = {p["endpoint"].split()[1].split("?")[0] for p in snap["paid"]}
         badges = {
-            "": "From $0.005 per call",
-            "es/": "Desde $0.005 por llamada",
-            "pt/": "A partir de $0.005 por chamada",
-            "tr/": "Çağrı başına en az $0.005",
-            "ko/": "호출당 $0.005부터",
-            "ja/": "1回あたり$0.005から",
+            "": "Paid seller routes from $0.005 per call",
+            "es/": "Rutas pagadas sobre vendedores desde $0.005 por llamada",
+            "pt/": "Rotas pagas sobre vendedores a partir de $0.005 por chamada",
+            "tr/": "Satıcılarla ilgili ücretli rotalar çağrı başına en az $0.005",
+            "ko/": "판매자 관련 유료 경로 호출당 $0.005부터",
+            "ja/": "販売者に関する有料ルートは1回あたり$0.005から",
         }
         for lang in ("", "es/", "pt/", "tr/", "ko/", "ja/"):
             with open(os.path.join(ROOT, lang, "index.html"), encoding="utf-8") as f:
@@ -122,10 +122,15 @@ class SitePages(unittest.TestCase):
                 self.assertEqual(float(o["amount"]), float(hv["price_min_usd"]))
         self.assertNotIn("eip155:8453", {o["network"] for o in fl["accepts"]})   # live quote: XRPL or Stellar only
         esc = lambda t: html.escape(t, quote=True)
-        for s_ in (hv["endpoint"], fl["endpoint"], hv["price_rule"], "$" + fl["price_usd"],
-                   "High-value check: the free check", "Wallet pattern check: a dated pattern-match label",
-                   f'quote for amount={hv["quoted_amount_usd"]}', fl["networks_note"]):
-            self.assertIn(esc(s_), page, s_)
+        # Dec 28, 2026 (Editor review): the high-value rule moved under the endpoint; the USD cell shows the range.
+        for s_ in (hv["endpoint"], fl["endpoint"], "$" + fl["price_usd"],
+                   "High-value check: the free check", "$" + hv["price_min_usd"] + "–$" + hv["price_max_usd"],
+                   f'with a ${hv["price_min_usd"]} minimum and a ${hv["price_max_usd"]} maximum',
+                   f'Example for a ${hv["quoted_amount_usd"]} payment (amount={hv["quoted_amount_usd"]})',
+                   "per identifier checked", "Wallet pattern check payments: each identifier checked costs",
+                   'href="https://api.lumitrades.io/v1/fleet/methodology"', 'href="https://api.lumitrades.io/v1/fleet/pack"',
+                   "GET /v1/fleet/check/free?subject="):
+            self.assertIn(s_ if s_.startswith("href=") else esc(s_), page, s_)
         self.assertNotRegex(json.dumps([hv, fl]).lower(), r"solana|scam")
 
     def test_prices_page_and_llms_routing(self):

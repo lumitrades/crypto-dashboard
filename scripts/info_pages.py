@@ -97,9 +97,16 @@ PRICES_TITLE = "Prices and proof: x402 seller checks | Lumi Trades"
 PRICES_DESC = ("Lumi Trades prices, copied from the live x402 quotes and dated: $0.01 to check a seller before "
                "paying, $0.02 for a seller report. JSON too.")   # <=155 chars, no "&" or quotes
 # Short plain description under the endpoint, only for the routes added Dec 28, 2026 (the four older rows are unchanged).
+# Copy reviewed by Editor (Dec 28, 2026). The wallet pattern check name links to its methodology (checked live: 200).
 PAID_ROUTE_WHAT = {
-    "high_value_check": "High-value check: the free check's allow, warn or block label, plus a live re-check, bound to the stated amount",
-    "fleet_check": "Wallet pattern check: a dated pattern-match label for one identifier",
+    "high_value_check": "High-value check: the free check&#x27;s allow, warn or block label, plus a live re-check of the seller and a signed receipt tied to the amount you state. Costs {pct}% of that amount in USD, with a ${lo} minimum and a ${hi} maximum.",
+    "fleet_check": ('<a href="https://api.lumitrades.io/v1/fleet/methodology" target="_blank" rel="noopener">Wallet pattern check</a>: '
+                   "a dated label on whether a wallet address, seller domain or seller URL matches an automated payment pattern Lumi has observed on public ledgers. It&#x27;s a pattern observation, not a finding of intent or wrongdoing."),
+}
+# Line under the quoted amounts, only for the two routes added Dec 28, 2026.
+PAID_ROUTE_QUOTE_NOTE = {
+    "high_value_check": "Example for a ${amt} payment (amount={amt})",
+    "fleet_check": "per identifier checked",
 }
 PRICES_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "prices", "index.json")
 
@@ -112,26 +119,49 @@ def prices_page(h, tp, nav_items, V, gen_date):
         snap = json.load(f)
     lk = lambda href, txt: f'<a href="{E(href)}" target="_blank" rel="noopener">{E(txt)}</a>'
     def usd_cell(p):
-        # A route priced by a rule (Dec 28, 2026: the high-value check) shows the rule copied from its live 402 quote.
-        if p.get("price_varies") and p.get("price_rule"):
-            return f'<td class="num">{E(p["price_rule"])}</td>'
+        # A route priced by a rule (Dec 28, 2026: the high-value check) shows its range, copied from its live 402 quote;
+        # the full rule sits under the endpoint, so the USD column stays narrow on desktop (Editor, Dec 28, 2026).
+        if p.get("price_varies") and p.get("price_min_usd") and p.get("price_max_usd"):
+            return f'<td class="num mono">${E(p["price_min_usd"])}–${E(p["price_max_usd"])}</td>'
         return f'<td class="num mono">${E(p["price_usd"])}</td>'
 
     def quoted_cell(p):
         lines = [E(f'{o["amount"]} {o["asset"]} on {o["chain"]}') for o in p["accepts"]]
-        if p.get("quoted_amount_usd"):
-            lines.append(E(f'quote for amount={p["quoted_amount_usd"]}'))
+        note = PAID_ROUTE_QUOTE_NOTE.get(p["route"])
+        if note and p["route"] == "high_value_check" and not p.get("quoted_amount_usd"):
+            note = None
+        if note:
+            lines.append(E(note.format(amt=p.get("quoted_amount_usd", ""))))
         return '<td class="mono">' + "<br>".join(lines) + "</td>"
 
     def endpoint_cell(p):
         what = PAID_ROUTE_WHAT.get(p["route"])
-        return f'<td class="mono">{E(p["endpoint"])}' + (f'<br><span class="meta">{E(what)}</span>' if what else "") + "</td>"
+        if what and p["route"] == "high_value_check":
+            if not (p.get("price_percent") and p.get("price_min_usd") and p.get("price_max_usd")):
+                what = None
+            else:
+                what = what.format(pct=E(p["price_percent"]), lo=E(p["price_min_usd"]), hi=E(p["price_max_usd"]))
+        return f'<td class="mono">{E(p["endpoint"])}' + (f'<br><span class="meta">{what}</span>' if what else "") + "</td>"
+
+    def fleet_note(p):
+        # Own paragraph under the table (Editor, Dec 28, 2026). Shown only while the live 402 note in prices/index.json
+        # still says the same thing (no Base per call, $4 pack, X-Lumi-Fleet-Key) and the per-identifier rule was verified.
+        n = p.get("networks_note") or ""
+        if not (p.get("price_per") == "identifier" and "$4 pack" in n and "X-Lumi-Fleet-Key" in n and "Base USDC is not offered per call" in n):
+            return ""
+        return ('<p class="meta" id="fleet-pay">Wallet pattern check payments: each identifier checked costs '
+                f'<span class="mono">${E(p["price_usd"])}</span>. Pay per call on the XRP Ledger (XRP, RLUSD or USDC) or on Stellar (USDC). '
+                "Base isn&#x27;t available per call because the price is below its payment minimum. To pay on Base, buy the $4 pack at "
+                '<a href="https://api.lumitrades.io/v1/fleet/pack" target="_blank" rel="noopener">GET /v1/fleet/pack</a>, which gives you '
+                "10,000 calls for 365 days with no auto-renew, then send the pack&#x27;s key in the <code>X-Lumi-Fleet-Key</code> header.</p>")
 
     rows = "".join(
         "<tr>" + endpoint_cell(p) + usd_cell(p) + quoted_cell(p)
         + "<td>" + (lk(snap["proof"]["x402_discovery"], "Quote in x402 discovery") if "{id}" in p["quote_url"] else lk(p["quote_url"], "Live quote"))
         + "</td></tr>" for p in snap["paid"])
-    notes = "".join(f' {E(p["endpoint"])}: {E(p["networks_note"])}' for p in snap["paid"] if p.get("networks_note"))
+    fleet_notes = "".join(fleet_note(p) for p in snap["paid"] if p["route"] == "fleet_check")
+    notes = "".join(f' {E(p["endpoint"])}: {E(p["networks_note"])}' for p in snap["paid"]
+                    if p.get("networks_note") and p["route"] != "fleet_check")
     free = "".join(f'<li><code>{E(x["endpoint"])}</code>: {E(x["name"])}, free</li>' for x in snap["free"])
     pay_to = "".join(f'<li>{E(w["chain"])}: <code>{E(w["address"])}</code></li>' for w in snap["pay_to"])
     pr = snap["proof"]
@@ -146,7 +176,8 @@ def prices_page(h, tp, nav_items, V, gen_date):
 <p class="cp-lede">x402 seller trust you can verify. <b>Check a seller before paying:</b> <code>GET https://api.lumitrades.io/v1/verdict?url=</code>, one signed label for <b class="mono">$0.01</b>. Every price below is copied from the live x402 quote, checked <time datetime="{E(snap["as_of"])}">{E(snap["as_of_ct"])}</time> (US Central). Machine-readable: <a href="index.json">prices/index.json</a>.</p>
 <section class="card cp-sec" id="paid"><h2>Paid per call (x402)</h2>
 <div class="cp-tablewrap"><table class="cp-table cp-stack pr-table"><thead><tr><th>Endpoint</th><th class="num">USD</th><th>Quoted as</th><th>Check it</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="meta">XRP is quoted at the live XRP/USD rate on every call; the XRP amount shown is the quote at the time above. The quote you pay against is the one that applies. {E(snap["never_charged"])}{notes}</p></section>
+<p class="meta">XRP is quoted at the live XRP/USD rate on every call; the XRP amount shown is the quote at the time above. The quote you pay against is the one that applies. {E(snap["never_charged"])}{notes}</p>
+{fleet_notes}</section>
 <section class="card cp-sec" id="free"><h2>Free</h2><ul>{free}</ul></section>
 <section class="card cp-sec" id="pay-to"><h2>Where payments go</h2>
 <p>{E(snap["pay_to_rule"])}</p><ul>{pay_to}</ul></section>

@@ -188,6 +188,12 @@
 .lgw .lg-s-head b{font-family:var(--display);font-size:1.06rem;font-weight:600;color:#fff}
 .lgw .lg-price{flex:none;font-size:.84rem;font-weight:600;color:#e3dcff;padding:3px 10px;border-radius:999px;background:rgba(155,123,255,.14);border:1px solid rgba(155,123,255,.3);white-space:nowrap}
 .lgw .lg-price .mono{font-weight:600}
+/* Dec 28, 2026: the longer "Paid seller routes from $0.005 per call" badge (and its es/pt/tr translations) ran past the
+   slide edge on phones because the pill never wraps. On small screens let it wrap inside the slide. */
+@media (max-width:760px){
+  .lgw .lg-s-head{flex-wrap:wrap;row-gap:6px}
+  .lgw .lg-price{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal}
+}
 .lgw .pv-main p.lg-s-foot,.lgw p.lg-s-foot{margin:auto 0 0;padding-top:10px;font-size:.86rem;line-height:1.45;color:var(--muted)}
 .lgw .lg-s-foot a{color:#9ff3fb;font-weight:600;white-space:nowrap}
 .lgw .lg-deck .ag-svg{max-height:230px}
